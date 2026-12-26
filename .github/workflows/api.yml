@@ -1,0 +1,33 @@
+name: Build and deploy J.K API
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Unikraft CLI
+        run: curl --proto '=https' --tlsv1.2 -fsSL https://unikraft.com/cli/install.sh | sh
+
+      - name: Build API Docker image
+        run: |
+          docker build -t jk-vpn-api:latest ./api
+
+      - name: Login to Unikraft
+        run: |
+          printf '%s' "${{ secrets.UKC_TOKEN }}" > /tmp/ukc-token
+          chmod 600 /tmp/ukc-token
+          unikraft login --token /tmp/ukc-token
+          rm -f /tmp/ukc-token
+
+      - name: Build Unikraft API image
+        run: |
+          unikraft build ./api --output javadkarami/jk-vpn-api:latest
