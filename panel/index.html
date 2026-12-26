@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>J.K VPN Control Panel</title>
+<style>
+:root{
+ --bg:#080d18;--panel:#111b2d;--panel2:#17243a;
+ --line:#27364e;--text:#edf3ff;--muted:#91a0b8;
+ --blue:#6f91ff;--green:#32d6a0;--red:#ff647c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Tahoma,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1250px;margin:auto;padding:25px 18px}
+header{display:flex;align-items:center;justify-content:space-between;
+ gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:15px;
+ display:grid;place-items:center;font-weight:bold;
+ background:linear-gradient(135deg,#7897ff,#4657c9)}
+h1{font-size:20px;margin:0 0 5px}
+.sub,.muted{font-size:11px;color:var(--muted)}
+.status{color:var(--green);font-size:11px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+nav button,.btn{border:1px solid var(--line);background:var(--panel2);
+ color:var(--text);border-radius:10px;padding:11px 14px;font-size:12px}
+nav button.active,.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.danger{background:#492432;color:#ff9bab;border-color:#713748}
+.success{background:#16483b;color:#7bf0c5;border-color:#286a56}
+.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.card,.box{background:var(--panel);border:1px solid var(--line);
+ border-radius:16px;padding:18px}
+.card strong{font-size:25px;display:block;margin:8px 0}
+.card span{font-size:11px;color:var(--muted)}
+h2{font-size:17px;margin:0 0 16px}
+h3{font-size:14px;margin:0 0 14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.field{margin-bottom:13px}
+label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+input,select{width:100%;padding:11px;border-radius:9px;
+ border:1px solid var(--line);background:#0b1423;color:white;
+ direction:ltr;text-align:left;font-size:12px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:right;padding:13px 10px;border-bottom:1px solid var(--line);
+ font-size:11px;white-space:nowrap}
+th{color:var(--muted);font-weight:normal}
+.table-wrap{overflow-x:auto}
+.tag{padding:5px 8px;border-radius:20px;font-size:10px}
+.online{background:#16483b;color:#7bf0c5}
+.offline{background:#492432;color:#ff9bab}
+.notice{padding:13px;border:1px solid #856a354d;background:#6e55200d;
+ color:#e9c879;border-radius:12px;font-size:11px;line-height:2;margin-bottom:17px}
+.empty{text-align:center;color:var(--muted);padding:30px;font-size:12px}
+.link{direction:ltr;text-align:left;overflow-wrap:anywhere;
+ background:#09111e;padding:12px;border-radius:9px;font-size:10px;
+ line-height:1.8;margin-top:10px}
+.country{background:var(--panel);border:1px solid var(--line);
+ border-radius:15px;padding:17px}
+.country h3{font-size:15px}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}
+.grid3{grid-template-columns:1fr}}
+@media(max-width:500px){.cards{grid-template-columns:1fr 1fr}
+.wrap{padding:16px 11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+ <div class="brand">
+  <div class="logo">J.K</div>
+  <div>
+   <h1>J.K VPN</h1>
+   <div class="sub">VPN CONTROL CENTER</div>
+  </div>
+ </div>
+ <div class="status" id="connectionStatus">● API متصل نیست</div>
+</header>
+
+<nav>
+ <button class="active" data-page="dashboard">داشبورد</button>
+ <button data-page="devices">دستگاه‌ها</button>
+ <button data-page="generator">ساخت لینک</button>
+ <button data-page="servers">سرورها</button>
+</nav>
+
+<section class="page active" id="dashboard">
+ <h2>نمای کلی سرویس</h2>
+ <div class="cards">
+  <div class="card"><span>کل دستگاه‌ها</span><strong id="totalDevices">—</strong></div>
+  <div class="card"><span>دستگاه‌های آنلاین</span><strong id="onlineDevices">—</strong></div>
+  <div class="card"><span>مصرف دانلود</span><strong id="totalDown">—</strong></div>
+  <div class="card"><span>مصرف آپلود</span><strong id="totalUp">—</strong></div>
+ </div>
+
+ <div class="box">
+  <h3>وضعیت سرورها</h3>
+  <div class="grid3">
+   <div>🇩🇪 آلمان <span class="muted" id="fraStatus">نامشخص</span></div>
+   <div>🇸🇬 سنگاپور <span class="muted" id="sinStatus">نامشخص</span></div>
+   <div>🇺🇸 آمریکا <span class="muted" id="dalStatus">نامشخص</span></div>
+  </div>
+ </div>
+ <hr>
+ <div class="box">
+  <h3>آخرین دستگاه‌های متصل</h3>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>دستگاه</th><th>سیستم‌عامل</th>
+     <th>کشور</th><th>وضعیت</th><th>مصرف</th></tr></thead>
+    <tbody id="recentDevices">
+     <tr><td colspan="5" class="empty">برای دریافت اطلاعات واقعی، API سرور باید راه‌اندازی شود.</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="devices">
+ <h2>مدیریت دستگاه‌ها</h2>
+ <div class="notice">
+  هر دستگاه باید شناسه و UUID مستقل داشته باشد. قطع دستگاه از طریق API واقعی Xray انجام می‌شود.
+ </div>
+ <div class="box">
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>نام دستگاه</th><th>مدل</th><th>سیستم‌عامل</th>
+      <th>کلاینت</th><th>IP</th><th>کشور</th>
+      <th>دانلود</th><th>آپلود</th><th>وضعیت</th><th>عملیات</th>
+     </tr>
+    </thead>
+    <tbody id="deviceRows">
+     <tr><td colspan="10" class="empty">هنوز اطلاعات واقعی دریافت نشده است.</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="generator">
+ <h2>ساخت لینک VLESS</h2>
+ <div class="notice">
+  آدرس و مسیرها باید دقیقاً با تنظیمات Node واقعی مطابقت داشته باشند.
+  هر دستگاه باید UUID جداگانه داشته باشد.
+ </div>
+ <div class="grid3" id="countryForms">
+  <div class="country">
+   <h3>🇩🇪 آلمان · Frankfurt</h3>
+   <div class="field"><label>دامنه سرور</label><input id="fraHost" placeholder="server.example.com"></div>
+   <div class="field"><label>UUID</label><input id="fraUUID" readonly></div>
+   <div class="field"><label>SNI</label><input id="fraSNI" placeholder="server.example.com"></div>
+   <div class="field"><label>پورت</label><input id="fraPort" value="443"></div>
+   <div class="field"><label>WS Path</label><input id="fraWS" value="/ws"></div>
+   <div class="field"><label>XHTTP Path</label><input id="fraXHTTP" value="/xhttp"></div>
+   <button class="btn" onclick="newUUID('fra')">UUID جدید</button>
+   <button class="btn primary" onclick="makeLinks('fra')">ساخت لینک‌ها</button>
+   <div id="fraOutput"></div>
+  </div>
+
+  <div class="country">
+   <h3>🇸🇬 سنگاپور · Singapore</h3>
+   <div class="field"><label>دامنه سرور</label><input id="sinHost" placeholder="server.example.com"></div>
+   <div class="field"><label>UUID</label><input id="sinUUID" readonly></div>
+   <div class="field"><label>SNI</label><input id="sinSNI" placeholder="server.example.com"></div>
+   <div class="field"><label>پورت</label><input id="sinPort" value="443"></div>
+   <div class="field"><label>WS Path</label><input id="sinWS" value="/ws"></div>
+   <div class="field"><label>XHTTP Path</label><input id="sinXHTTP" value="/xhttp"></div>
+   <button class="btn" onclick="newUUID('sin')">UUID جدید</button>
+   <button class="btn primary" onclick="makeLinks('sin')">ساخت لینک‌ها</button>
+   <div id="sinOutput"></div>
+  </div>
+
+  <div class="country">
+   <h3>🇺🇸 آمریکا · Dallas</h3>
+   <div class="field"><label>دامنه سرور</label><input id="dalHost" placeholder="server.example.com"></div>
+   <div class="field"><label>UUID</label><input id="dalUUID" readonly></div>
+   <div class="field"><label>SNI</label><input id="dalSNI" placeholder="server.example.com"></div>
+   <div class="field"><label>پورت</label><input id="dalPort" value="443"></div>
+   <div class="field"><label>WS Path</label><input id="dalWS" value="/ws"></div>
+   <div class="field"><label>XHTTP Path</label><input id="dalXHTTP" value="/xhttp"></div>
+   <button class="btn" onclick="newUUID('dal')">UUID جدید</button>
+   <button class="btn primary" onclick="makeLinks('dal')">ساخت لینک‌ها</button>
+   <div id="dalOutput"></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="servers">
+ <h2>وضعیت و آمار سرورها</h2>
+ <div class="grid3">
+  <div class="box"><h3>🇩🇪 Germany</h3><p id="fraInfo" class="muted">اطلاعات دریافت نشده</p></div>
+  <div class="box"><h3>🇸🇬 Singapore</h3><p id="sinInfo" class="muted">اطلاعات دریافت نشده</p></div>
+  <div class="box"><h3>🇺🇸 USA</h3><p id="dalInfo" class="muted">اطلاعات دریافت نشده</p></div>
+ </div>
+</section>
+
+</div>
+
+<script>
+/*
+ API CONTRACT
+ GET  /api/devices
+ GET  /api/stats
+ GET  /api/servers
+ POST /api/devices/:id/disable
+ POST /api/devices/:id/enable
+ POST /api/devices
+ POST /api/links
+*/
+const API_BASE = "/api";
+
+document.querySelectorAll("nav button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  button.classList.add("active");
+  document.getElementById(button.dataset.page).classList.add("active");
+ });
+});
+
+function uuid(){
+ if(crypto.randomUUID) return crypto.randomUUID();
+ return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+  const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;
+  return (c==="x"?r:(r&3|8)).toString(16);
+ });
+}
+function newUUID(code){
+ document.getElementById(code+"UUID").value=uuid();
+}
+["fra","sin","dal"].forEach(newUUID);
+
+function formatBytes(bytes){
+ if(bytes===null || bytes===undefined) return "—";
+ const units=["B","KB","MB","GB","TB"];
+ let i=0,n=Number(bytes);
+ while(n>=1024 && i<units.length-1){n/=1024;i++;}
+ return n.toFixed(2)+" "+units[i];
+}
+
+async function api(path,options={}){
+ const response=await fetch(API_BASE+path,{
+  ...options,
+  headers:{"Content-Type":"application/json",...(options.headers||{})}
+ });
+ if(!response.ok) throw new Error("API error: "+response.status);
+ return response.json();
+}
+
+async function loadDashboard(){
+ try{
+  const [stats,devices,servers]=await Promise.all([
+   api("/stats"),api("/devices"),api("/servers")
+  ]);
+
+  document.getElementById("connectionStatus").textContent="● API متصل";
+  document.getElementById("totalDevices").textContent=stats.totalDevices ?? "—";
+  document.getElementById("onlineDevices").textContent=stats.onlineDevices ?? "—";
+  document.getElementById("totalDown").textContent=formatBytes(stats.download);
+  document.getElementById("totalUp").textContent=formatBytes(stats.upload);
+
+  renderDevices(devices);
+  renderRecent(devices);
+
+  ["fra","sin","dal"].forEach(code=>{
+   const s=servers[code]||{};
+   const label=s.online ? "آنلاین" : s.online===false ? "آفلاین" : "نامشخص";
+   document.getElementById(code+"Status").textContent=label;
+   document.getElementById(code+"Info").textContent=
+    label+" · مصرف: "+formatBytes(s.traffic);
+  });
+ }catch(error){
+  document.getElementById("connectionStatus").textContent="● API متصل نیست";
+ }
+}
+
+function renderDevices(data){
+ const body=document.getElementById("deviceRows");
+ body.innerHTML="";
+ if(!Array.isArray(data)||!data.length){
+  body.innerHTML='<tr><td colspan="10" class="empty">دستگاهی ثبت نشده است.</td></tr>';
+  return;
+ }
+ data.forEach(d=>{
+  const tr=document.createElement("tr");
+  const cells=[
+   d.name,d.model,d.os,d.client,d.ip,d.country,
+   formatBytes(d.download),formatBytes(d.upload)
+  ];
+  cells.forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value||"نامشخص";
+   tr.appendChild(td);
+  });
+  const status=document.createElement("td");
+  const tag=document.createElement("span");
+  tag.className="tag "+(d.online?"online":"offline");
+  tag.textContent=d.online?"آنلاین":"آفلاین";
+  status.appendChild(tag);
+  tr.appendChild(status);
+
+  const action=document.createElement("td");
+  const btn=document.createElement("button");
+  btn.className="btn "+(d.enabled?"danger":"success");
+  btn.textContent=d.enabled?"قطع دستگاه":"فعال‌سازی";
+  btn.onclick=()=>toggleDevice(d.id,!d.enabled);
+  action.appendChild(btn);
+  tr.appendChild(action);
+  body.appendChild(tr);
+ });
+}
+
+function renderRecent(data){
+ const body=document.getElementById("recentDevices");
+ body.innerHTML="";
+ if(!Array.isArray(data)||!data.length){
+  body.innerHTML='<tr><td colspan="5" class="empty">داده‌ای وجود ندارد.</td></tr>';
+  return;
+ }
+ data.slice(0,5).forEach(d=>{
+  const tr=document.createElement("tr");
+  [d.name,d.os,d.country,d.online?"آنلاین":"آفلاین",
+   formatBytes((d.download||0)+(d.upload||0))].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v||"نامشخص";
+   tr.appendChild(td);
+  });
+  body.appendChild(tr);
+ });
+}
+
+async function toggleDevice(id,enable){
+ if(!confirm(enable?"دستگاه فعال شود؟":"اتصال این دستگاه قطع شود؟")) return;
+ try{
+  await api("/devices/"+encodeURIComponent(id)+"/"+(enable?"enable":"disable"),{
+   method:"POST",body:JSON.stringify({})
+  });
+  alert("درخواست با موفقیت انجام شد.");
+  loadDashboard();
+ }catch(e){
+  alert("عملیات انجام نشد؛ API سرور هنوز آماده یا در دسترس نیست.");
+ }
+}
+
+function makeLinks(code){
+ const get=id=>document.getElementById(code+id).value.trim();
+ const host=get("Host"),id=get("UUID"),port=get("Port");
+ const sni=get("SNI")||host;
+ if(!host||!id||!port){alert("دامنه، UUID و پورت را وارد کنید.");return;}
+ if(!/^[a-zA-Z0-9.-]+$/.test(host)){alert("دامنه معتبر نیست.");return;}
+ if(!/^\d+$/.test(port)||+port<1||+port>65535){alert("پورت معتبر نیست.");return;}
+
+ const output=document.getElementById(code+"Output");
+ output.innerHTML="";
+ const protocols=[
+  {type:"ws",path:get("WS")},
+  {type:"xhttp",path:get("XHTTP")}
+ ];
+ protocols.forEach(p=>{
+  if(!p.path.startsWith("/")){alert("مسیر باید با / شروع شود.");return;}
+  const params=new URLSearchParams({
+   encryption:"none",security:"tls",sni,fp:"chrome",
+   type:p.type,path:p.path
+  });
+  if(p.type==="ws") params.set("host",host);
+  if(p.type==="xhttp") params.set("mode","auto");
+
+  const label="JK-"+code.toUpperCase()+"-"+p.type.toUpperCase();
+  const link="vless://"+id+"@"+host+":"+port+"?"+params.toString()+"#"+encodeURIComponent(label);
+
+  const block=document.createElement("div");
+  const title=document.createElement("p");
+  title.textContent=label;
+  const value=document.createElement("div");
+  value.className="link";
+  value.textContent=link;
+  const copy=document.createElement("button");
+  copy.className="btn";
+  copy.textContent="کپی لینک";
+  copy.onclick=()=>navigator.clipboard.writeText(link)
+   .then(()=>alert("کپی شد"))
+   .catch(()=>alert("کپی انجام نشد"));
+  block.append(title,value,copy);
+  output.appendChild(block);
+ });
+}
+
+loadDashboard();
+setInterval(loadDashboard,30000);
+</script>
+</body>
+</html>
